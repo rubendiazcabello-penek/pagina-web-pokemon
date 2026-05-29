@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PokéVortex - Pokédex Nacional completa con 1028 Pokémon">
+  <title>PokéVortex | Pokédex</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Roboto', sans-serif; }
+    .title-font { font-family: 'Press Start 2P', sans-serif; }
+    .pokemon-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .pokemon-card:hover { transform: scale(1.08) rotate(2deg); box-shadow: 0 0 35px #ffcc00; }
+    .heart { color: #6b7280; transition: all 0.3s; font-size: 1.9rem; cursor: pointer; }
+    .heart.favorite { color: #ef4444; transform: scale(1.3); }
+  </style>
+</head>
+<body class="bg-[#0a0a0a] text-white min-h-screen">
+
+  <!-- NAV -->
+  <nav class="bg-black border-b-4 border-red-600 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl">⚡</span>
+        <h1 class="title-font text-3xl tracking-widest text-yellow-400">POKÉVORTEX</h1>
+      </div>
+      <div class="flex items-center gap-8 text-lg font-bold">
+        <a href="#" onclick="showSection('pokedex')" class="text-yellow-400" id="nav-pokedex">Pokédex</a>
+        <a href="#" onclick="showSection('favorites')" class="hover:text-yellow-400" id="nav-favorites">Mis Favoritos (<span id="fav-count">0</span>)</a>
+        <a href="#" onclick="showSection('curiosities')" class="hover:text-yellow-400" id="nav-curiosities">Datos Curiosos</a>
+        <a href="#" onclick="showSection('tcg')" class="hover:text-yellow-400" id="nav-tcg">Cartas Pokémon</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- POKEDEX -->
+  <div id="section-pokedex" class="max-w-7xl mx-auto px-6 py-10">
+    <h1 class="title-font text-6xl text-yellow-400 text-center mb-2">POKÉDEX NACIONAL</h1>
+    <p class="text-center text-gray-400 mb-10">1028 Pokémon • Información completa</p>
+
+    <div class="flex flex-wrap gap-4 mb-8 justify-center items-center">
+      <input type="text" id="searchInput" class="bg-zinc-900 border-4 border-red-600 rounded-2xl px-6 py-4 w-96 focus:outline-none focus:border-yellow-400" placeholder="Buscar Pokémon...">
+      <select id="typeFilter" class="bg-zinc-900 border-4 border-red-600 rounded-2xl px-6 py-4"><option value="">Todos los tipos</option></select>
+      <select id="genFilter" class="bg-zinc-900 border-4 border-red-600 rounded-2xl px-6 py-4"><option value="">Todas las generaciones</option></select>
+      <select id="sortFilter" class="bg-zinc-900 border-4 border-red-600 rounded-2xl px-6 py-4">
+        <option value="id">Ordenar por Número</option>
+        <option value="name">Ordenar por Nombre</option>
+        <option value="stats">Ordenar por Stats</option>
+      </select>
+    </div>
+
+    <div id="pokemonGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-6"></div>
+  </div>
+
+  <!-- FAVORITOS -->
+  <div id="section-favorites" class="max-w-7xl mx-auto px-6 py-10 hidden">
+    <h1 class="title-font text-6xl text-yellow-400 text-center mb-10">MIS FAVORITOS</h1>
+    <div id="favoritesGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-6"></div>
+  </div>
+
+  <!-- DATOS CURIOSOS -->
+  <div id="section-curiosities" class="max-w-7xl mx-auto px-6 py-10 hidden">
+    <h1 class="title-font text-6xl text-yellow-400 text-center mb-12">DATOS CURIOSOS DE POKÉMON</h1>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Clásicos</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• Pikachu es el único Pokémon que aparece en el logo oficial desde 1996.</li>
+          <li>• Charizard es el Pokémon más popular del mundo.</li>
+          <li>• En la primera generación solo existían 151 Pokémon.</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Récords</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• El Pokémon más pesado es Celesteela (999.9 kg).</li>
+          <li>• El Pokémon más pequeño es Joltik (10 cm).</li>
+          <li>• Eevee tiene la mayor cantidad de evoluciones (8).</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Curiosidades Random</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• Mimikyu se disfraza de Pikachu porque quiere ser querido.</li>
+          <li>• Ditto no copia el color shiny al transformarse.</li>
+          <li>• Arceus es considerado el dios creador del universo Pokémon.</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Datos Divertidos</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• Vanillite, Vanillish y Vanilluxe están basados en helados.</li>
+          <li>• El nombre "Mew" viene del sonido de maullar de un gato.</li>
+          <li>• En Japón Pokémon se llama "Pocket Monsters".</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Generaciones</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• La Generación 9 introdujo la Teracristalización.</li>
+          <li>• En la Generación 1 hubo el famoso glitch MissingNo.</li>
+          <li>• La Generación 2 añadió los Pokémon bebés.</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8 hover:border-yellow-400 transition">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Datos Extra</h3>
+        <ul class="space-y-4 text-gray-300">
+          <li>• Actualmente hay 1028 Pokémon oficiales.</li>
+          <li>• Algunos Pokémon cambian de forma según la hora del día.</li>
+          <li>• El Pokémon más rápido es Deoxys en forma Speed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARTAS TCG -->
+  <div id="section-tcg" class="max-w-7xl mx-auto px-6 py-10 hidden">
+    <h1 class="title-font text-6xl text-yellow-400 text-center mb-12">CARTAS POKÉMON - TCG</h1>
+    <p class="text-center text-gray-400 mb-10">Principales sets y cajas de cartas</p>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Scarlet & Violet</h3>
+        <p class="text-gray-400">2023 - Actual</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>• Paldea Evolved</li>
+          <li>• Obsidian Flames</li>
+          <li>• 151</li>
+          <li>• Temporal Forces</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Sword & Shield</h3>
+        <p class="text-gray-400">2019 - 2023</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>• Vivid Voltage</li>
+          <li>• Champion's Path</li>
+          <li>• Shining Fates</li>
+          <li>• Lost Origin</li>
+        </ul>
+      </div>
+      <div class="bg-zinc-900 border border-red-600 rounded-3xl p-8">
+        <h3 class="text-2xl font-bold text-yellow-400 mb-4">Clásicos</h3>
+        <p class="text-gray-400">Sets legendarios</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>• Base Set (1999)</li>
+          <li>• Jungle & Fossil</li>
+          <li>• Team Rocket</li>
+          <li>• Neo Genesis</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="pokemonModal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 border-4 border-yellow-400 rounded-3xl max-w-5xl w-full max-h-[95vh] overflow-auto">
+      <div class="p-8">
+        <button onclick="closeModal()" class="float-right text-5xl hover:text-red-500">×</button>
+        <div id="modalContent" class="grid md:grid-cols-2 gap-10"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allPokemon = [];
+    let favorites = JSON.parse(localStorage.getItem('pokemonFavorites')) || [];
+
+    const typeTranslations = {
+      "normal": "Normal", "fire": "Fuego", "water": "Agua", "grass": "Planta",
+      "electric": "Eléctrico", "ice": "Hielo", "fighting": "Lucha", "poison": "Veneno",
+      "ground": "Tierra", "flying": "Volador", "psychic": "Psíquico", "bug": "Bicho",
+      "rock": "Roca", "ghost": "Fantasma", "dragon": "Dragón", "dark": "Siniestro",
+      "steel": "Acero", "fairy": "Hada"
+    };
+
+    function getGeneration(id) {
+      if (id <= 151) return "1";
+      if (id <= 251) return "2";
+      if (id <= 386) return "3";
+      if (id <= 493) return "4";
+      if (id <= 649) return "5";
+      if (id <= 721) return "6";
+      if (id <= 809) return "7";
+      if (id <= 905) return "8";
+      return "9";
+    }
+
+    function createPokemonCard(pokemon, targetGridId = 'pokemonGrid') {
+      const name = pokemon.speciesData?.names.find(n => n.language.name === 'es')?.name || pokemon.name;
+      const isFavorite = favorites.includes(pokemon.id);
+
+      const card = document.createElement('div');
+      card.className = `pokemon-card bg-zinc-900 border border-red-600 rounded-2xl overflow-hidden cursor-pointer relative`;
+      card.dataset.id = pokemon.id;
+
+      card.innerHTML = `
+        <div class="bg-black p-4 flex justify-center h-40 items-center relative">
+          <img src="${pokemon.sprites.other['official-artwork'].front_default}" class="h-32 w-32 object-contain" loading="lazy">
+          <button onclick="toggleFavorite(${pokemon.id}); event.stopImmediatePropagation();"
+                  class="absolute top-3 right-3 heart ${isFavorite ? 'favorite' : ''}">♥</button>
+        </div>
+        <div class="p-4 text-center">
+          <span class="text-yellow-400 text-sm">#${pokemon.id.toString().padStart(4, '0')}</span>
+          <h3 class="text-xl font-bold">${name}</h3>
+          <div class="flex justify-center gap-2 mt-3 flex-wrap">
+            ${pokemon.types.map(t => `<span class="text-xs px-4 py-1 rounded-full bg-red-600">${typeTranslations[t.type.name] || t.type.name}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      card.onclick = () => showPokemonDetail(pokemon);
+      document.getElementById(targetGridId).appendChild(card);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(favId => favId !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('pokemonFavorites', JSON.stringify(favorites));
+      updateFavCount();
+      refreshAllHearts();
+      if (!document.getElementById('section-favorites').classList.contains('hidden')) renderFavorites();
+    }
+
+    function refreshAllHearts() {
+      document.querySelectorAll('.heart').forEach(heart => {
+        const card = heart.closest('.pokemon-card');
+        if (card) {
+          const id = parseInt(card.dataset.id);
+          heart.classList.toggle('favorite', favorites.includes(id));
+        }
+      });
+    }
+
+    function updateFavCount() {
+      document.getElementById('fav-count').textContent = favorites.length;
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favoritesGrid');
+      grid.innerHTML = '';
+      const favPokemon = allPokemon.filter(p => favorites.includes(p.id));
+      if (favPokemon.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20">Aún no tienes Pokémon favoritos ❤️</p>`;
+        return;
+      }
+      favPokemon.forEach(p => createPokemonCard(p, 'favoritesGrid'));
+    }
+
+    function showPokemonDetail(pokemon) {
+      const name = pokemon.speciesData?.names.find(n => n.language.name === 'es')?.name || pokemon.name;
+      const flavor = pokemon.speciesData?.flavor_text_entries.find(f => f.language.name === 'es')?.flavor_text || "Sin descripción disponible.";
+
+      document.getElementById('modalContent').innerHTML = `
+        <div class="text-center">
+          <img src="${pokemon.sprites.other['official-artwork'].front_default}" class="mx-auto h-64">
+          <h2 class="title-font text-5xl mt-6">${name}</h2>
+        </div>
+        <div class="space-y-6">
+          <div><h3 class="text-yellow-400 text-2xl mb-3">Descripción</h3><p class="text-gray-300">${flavor}</p></div>
+        </div>
+      `;
+      document.getElementById('pokemonModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('pokemonModal').classList.add('hidden');
+    }
+
+    function filterPokemon() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedType = document.getElementById('typeFilter').value;
+      const selectedGen = document.getElementById('genFilter').value;
+      const sortBy = document.getElementById('sortFilter').value;
+
+      let filtered = allPokemon.filter(p => {
+        const name = p.speciesData?.names.find(n => n.language.name === 'es')?.name || p.name;
+        const types = p.types.map(t => t.type.name);
+        const gen = p.generation;
+        return (!search || name.toLowerCase().includes(search)) &&
+               (!selectedType || types.includes(selectedType)) &&
+               (!selectedGen || gen === selectedGen);
+      });
+
+      if (sortBy === 'name') filtered.sort((a,b) => (a.speciesData?.names.find(n => n.language.name === 'es')?.name || a.name).localeCompare(b.speciesData?.names.find(n => n.language.name === 'es')?.name || b.name));
+      if (sortBy === 'stats') filtered.sort((a,b) => (b.totalStats || 0) - (a.totalStats || 0));
+
+      const grid = document.getElementById('pokemonGrid');
+      grid.innerHTML = '';
+      filtered.forEach(p => createPokemonCard(p));
+    }
+
+    function showSection(section) {
+      document.querySelectorAll('div[id^="section-"]').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`section-${section}`).classList.remove('hidden');
+
+      if (section === 'favorites') renderFavorites();
+      if (section === 'pokedex') refreshAllHearts();
+    }
+
+    async function loadAllPokemon() {
+      const grid = document.getElementById('pokemonGrid');
+      grid.innerHTML = `<p class="col-span-full text-center text-yellow-400 text-2xl py-20">Cargando los 1028 Pokémon...</p>`;
+
+      try {
+        const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=1030');
+        const data = await res.json();
+
+        const typeSelect = document.getElementById('typeFilter');
+        Object.keys(typeTranslations).forEach(key => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = typeTranslations[key];
+          typeSelect.appendChild(option);
+        });
+
+        for (let p of data.results) {
+          const pokeRes = await fetch(p.url);
+          const pokemon = await pokeRes.json();
+          const speciesRes = await fetch(pokemon.species.url);
+          const species = await speciesRes.json();
+
+          pokemon.speciesData = species;
+          pokemon.generation = getGeneration(pokemon.id);
+          pokemon.totalStats = pokemon.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+
+          allPokemon.push(pokemon);
+          createPokemonCard(pokemon);
+        }
+        updateFavCount();
+      } catch(e) {
+        console.error(e);
+        grid.innerHTML = `<p class="text-red-500 text-center">Error al cargar los Pokémon. Inténtalo más tarde.</p>`;
+      }
+    }
+
+    window.onload = () => {
+      loadAllPokemon();
+
+      document.getElementById('searchInput').addEventListener('input', filterPokemon);
+      document.getElementById('typeFilter').addEventListener('change', filterPokemon);
+      document.getElementById('genFilter').addEventListener('change', filterPokemon);
+      document.getElementById('sortFilter').addEventListener('change', filterPokemon);
+    };
+  </script>
+</body>
+</html>
